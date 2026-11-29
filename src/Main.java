@@ -41,6 +41,7 @@ public class Main {
                     if(price <= 0) {
                         throw new NumberFormatException("");
                     }
+
                     IO.println("Please enter the season(s) this fragrance works best in(\"Summer, Spring, Fall, Winter\"): ");
                     String[] seasons = scanner.nextLine().split("\\s*,\\s*");
                     Fragrance fragrance = new Fragrance(name, price, seasons[0]);
