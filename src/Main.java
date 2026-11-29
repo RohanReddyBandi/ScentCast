@@ -85,7 +85,6 @@ public class Main {
                 } catch (NumberFormatException e) {
                     IO.println("Please enter a number!");
                 }
-                csv.saveFragrances(shelf.getFragrances());
             } else if (choice.equals("5")) {
                 if (shelf.getFragrances().isEmpty()) {
                     IO.println("Your shelf is empty. Add some fragrances!");
