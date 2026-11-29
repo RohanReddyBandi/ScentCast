@@ -3,6 +3,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.io.IOException;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 public class WeatherService {
     private HttpClient client;
@@ -31,5 +33,21 @@ public class WeatherService {
             Thread.currentThread().interrupt();
         }
         return null;
+    }
+
+    public double getTemperature(double latitude, double longitude) {
+        String json = getWeather(latitude, longitude);
+
+        if (json == null) {
+            return Double.NaN;
+        }
+
+        JsonObject data = JsonParser.parseString(json).getAsJsonObject();
+
+        JsonObject current = data.getAsJsonObject("current");
+
+        double temperature = current.get("temperature_2m").getAsDouble();
+
+        return temperature;
     }
 }
