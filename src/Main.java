@@ -4,8 +4,13 @@ public class Main {
     void main() {
         Scanner scanner = new Scanner(System.in);
         FragranceManager shelf = new FragranceManager();
-        boolean running = true;
 
+        CSVHandler csv = new CSVHandler("fragrances.csv");
+        for (Fragrance fragrance : csv.loadFragrances()) {
+            shelf.addFragrance(fragrance);
+        }
+
+        boolean running = true;
         while (running) {
             IO.println("Welcome to ScentCast!");
             IO.println("______________________________");
@@ -32,6 +37,7 @@ public class Main {
                 }
 
                 shelf.addFragrance(fragrance);
+                csv.saveFragrances(shelf.getFragrances());
 
             }  else if (choice.equals("2")) {
                 if (shelf.getFragrances().isEmpty()) {
@@ -47,6 +53,7 @@ public class Main {
 
                 if (shelf.removeFragrance(name)) {
                     IO.println("Removed the fragrance " + name);
+                    csv.saveFragrances(shelf.getFragrances());
                 } else {
                     IO.println("Fragrance not found.");
                 }
@@ -67,12 +74,14 @@ public class Main {
 
                     if (shelf.rankFragrance(name, rank)) {
                         IO.println("Successfully ranked " + name + " at #" + rank);
+                        csv.saveFragrances(shelf.getFragrances());
                     } else {
                         IO.println("Invalid rank!");
                     }
                 } catch (NumberFormatException e) {
                     IO.println("Please enter a number!");
                 }
+                csv.saveFragrances(shelf.getFragrances());
             } else if (choice.equals("5")) {
                 if (shelf.getFragrances().isEmpty()) {
                     IO.println("Your shelf is empty. Add some fragrances!");
