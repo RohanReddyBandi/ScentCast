@@ -5,6 +5,9 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         FragranceManager shelf = new FragranceManager();
 
+        WeatherService weather = new WeatherService();
+        FragranceRecommender recommender = new FragranceRecommender();
+
         CSVHandler csv = new CSVHandler("fragrances.csv");
         for (Fragrance fragrance : csv.loadFragrances()) {
             shelf.addFragrance(fragrance);
@@ -19,7 +22,8 @@ public class Main {
             IO.println("3. Remove fragrance");
             IO.println("4. Rank fragrance");
             IO.println("5. View ranked fragrances");
-            IO.println("6. Quit");
+            IO.println("6. Recommend fragrance");
+            IO.println("7. Quit");
             IO.println("______________________________");
             IO.println("Enter your choice: ");
             String choice = scanner.nextLine();
@@ -91,6 +95,23 @@ public class Main {
                     }
                 }
             } else if (choice.equals("6")) {
+                double temperature = weather.getTemperature(40.4259, -86.9081);
+
+                if (Double.isNaN(temperature)) {
+                    IO.println("Weather unavailable.");
+                    continue;
+                }
+
+                IO.println("Current temperature: " + temperature + "°F");
+                Fragrance recommended = recommender.recommendFragrance(shelf, temperature);
+
+                if (recommended == null) {
+                    IO.println("No recommended fragrance!");
+                } else {
+                    IO.println("Try out " + recommended.getName() + " today!");
+                }
+
+            } else if (choice.equals("7")) {
                 running = false;
             } else {
                 IO.println("Invalid choice. Please try again.");
