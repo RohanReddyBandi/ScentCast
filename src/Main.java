@@ -28,20 +28,34 @@ public class Main {
             IO.println("Enter your choice: ");
             String choice = scanner.nextLine();
             if (choice.equals("1")) {
-                IO.println("Please enter the name of the fragrance you want to add: ");
-                String name = scanner.nextLine();
-                IO.println("Please enter the price of the fragrance you want to add: ");
-                double price = Double.parseDouble(scanner.nextLine());
-                IO.println("Please enter the season(s) this fragrance works best in(\"Summer, Spring, Fall, Winter\"): ");
-                String[] seasons = scanner.nextLine().split("\\s*,\\s*");
-                Fragrance fragrance = new Fragrance(name, price, seasons[0]);
+                try {
+                    IO.println("Please enter the name of the fragrance you want to add: ");
+                    String name = scanner.nextLine();
+                    for(int j = 0; j < name.length(); j++){
+                        if(name.charAt(j) == ','){
+                            throw new IllegalArgumentException();
+                        }
+                    }
+                    IO.println("Please enter the price of the fragrance you want to add: ");
+                    double price = Double.parseDouble(scanner.nextLine());
+                    if(price <= 0) {
+                        throw new NumberFormatException("");
+                    }
+                    IO.println("Please enter the season(s) this fragrance works best in(\"Summer, Spring, Fall, Winter\"): ");
+                    String[] seasons = scanner.nextLine().split("\\s*,\\s*");
+                    Fragrance fragrance = new Fragrance(name, price, seasons[0]);
 
-                for (int i = 1; i < seasons.length; i++) {
-                    fragrance.addSeason(seasons[i]);
+                    for (int i = 1; i < seasons.length; i++) {
+                        fragrance.addSeason(seasons[i]);
+                    }
+
+                    shelf.addFragrance(fragrance);
+                    csv.saveFragrances(shelf.getFragrances());
+                } catch (NumberFormatException e) {
+                    IO.println("Price must be a positive number!");
+                } catch (IllegalArgumentException ex) {
+                    IO.println("Do not include a comma in your fragrance's name");
                 }
-
-                shelf.addFragrance(fragrance);
-                csv.saveFragrances(shelf.getFragrances());
 
             }  else if (choice.equals("2")) {
                 if (shelf.getFragrances().isEmpty()) {
