@@ -1,11 +1,9 @@
-import java.util.Comparator;
-import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
     void main() {
         Scanner scanner = new Scanner(System.in);
-        ArrayList<Fragrance> shelf = new ArrayList<>();
+        FragranceManager shelf = new FragranceManager();
         boolean running = true;
 
         while (running) {
@@ -33,44 +31,21 @@ public class Main {
                     fragrance.addSeason(seasons[i]);
                 }
 
-                shelf.add(fragrance);
+                shelf.addFragrance(fragrance);
 
             }  else if (choice.equals("2")) {
-                if (shelf.isEmpty()) {
+                if (shelf.getFragrances().isEmpty()) {
                     IO.println("Your shelf is empty. Add some Fragrances!");
                 } else {
-                    for (Fragrance fragrance : shelf) {
+                    for (Fragrance fragrance : shelf.getFragrances()) {
                         IO.println(fragrance);
                     }
                 }
             }   else if (choice.equals("3")) {
                 IO.println("Please enter the name of the fragrance you want to remove: ");
                 String name = scanner.nextLine();
-                boolean found = false;
 
-                for (int i = 0; i < shelf.size(); i++) {
-                    if (shelf.get(i).getName().equalsIgnoreCase(name)) {
-                        int removedRank = shelf.get(i).getRank();
-                        shelf.remove(i);
-
-                        if (removedRank > 0) {
-                            for (Fragrance fragrance : shelf) {
-                                if(fragrance.getRank() > removedRank) {
-                                    fragrance.setRank(fragrance.getRank() - 1);
-                                }
-                            }
-                        }
-
-
-
-
-                        found = true;
-                        break;
-                    }
-                }
-
-
-                if (found) {
+                if (shelf.removeFragrance(name)) {
                     IO.println("Removed the fragrance " + name);
                 } else {
                     IO.println("Fragrance not found.");
@@ -79,84 +54,32 @@ public class Main {
                 IO.println("Please enter the name of the fragrance you want to rank: ");
                 String name = scanner.nextLine();
 
-                boolean found = false;
-                for (int i = 0; i < shelf.size(); i++) {
-                    if (shelf.get(i).getName().equalsIgnoreCase(name)) {
-                        found = true;
-                        try {
+                Fragrance selected = shelf.findFragrance(name);
 
-                            Fragrance selected = shelf.get(i);
-                            int oldRank = selected.getRank();
-
-                            int rankedCount = 0;
-                            for (Fragrance frag : shelf) {
-                                if (frag.getRank() > 0) {
-                                    rankedCount++;
-                                }
-                            }
-                            int maxRank = rankedCount;
-                            if (selected.getRank() == 0) {
-                                maxRank++;
-                            }
-
-                            IO.println("What would you like to rank " + name + "?");
-                            int rank = Integer.parseInt(scanner.nextLine());
-                            if (rank < 1 || rank > maxRank) {
-                                IO.println("Invalid rank!");
-                                break;
-                            }
-
-                            for (Fragrance fragrance : shelf) {
-                                if (fragrance == selected) {
-                                    continue;
-                                }
-
-                                int currentRank = fragrance.getRank();
-
-                                if (oldRank == 0) {
-                                    if (currentRank >= rank) {
-                                        fragrance.setRank(currentRank + 1);
-                                    }
-                                } else if (rank < oldRank) {
-                                    if (currentRank >= rank && currentRank < oldRank) {
-                                        fragrance.setRank(currentRank + 1);
-                                    }
-
-                                } else if (rank > oldRank) {
-                                    if (currentRank > oldRank && currentRank <= rank) {
-                                        fragrance.setRank(currentRank - 1);
-                                    }
-                                }
-                            }
-
-                            selected.setRank(rank);
-                            IO.println("Successfully ranked " + name + " at #" + rank);
-                        } catch (NumberFormatException e) {
-                            IO.println("Please enter a number!");
-                        }
-                        break;
-                    }
-                }
-                if(!found) {
-                    IO.println("Cannot find this fragrance!");
-                }
-
-            } else if (choice.equals("5")) {
-                if (shelf.isEmpty()) {
-                    IO.println("Your shelf is empty. Add some fragrances!");
+                if (selected == null) {
+                    IO.println("Fragrance not found.");
                     continue;
                 }
 
-                ArrayList<Fragrance> sortedShelf = new ArrayList<>(shelf);
-                sortedShelf.sort(Comparator.comparingInt(fragrance -> {
-                    if (fragrance.getRank() == 0) {
-                        return Integer.MAX_VALUE;
-                    }
-                    return fragrance.getRank();
-                }));
+                try {
+                    IO.println("What would you like to rank " + name + "?");
+                    int rank = Integer.parseInt(scanner.nextLine());
 
-                for (int i = 0; i < sortedShelf.size(); i++) {
-                    IO.println(sortedShelf.get(i));
+                    if (shelf.rankFragrance(name, rank)) {
+                        IO.println("Successfully ranked " + name + " at #" + rank);
+                    } else {
+                        IO.println("Invalid rank!");
+                    }
+                } catch (NumberFormatException e) {
+                    IO.println("Please enter a number!");
+                }
+            } else if (choice.equals("5")) {
+                if (shelf.getFragrances().isEmpty()) {
+                    IO.println("Your shelf is empty. Add some fragrances!");
+                } else {
+                    for (Fragrance fragrance : shelf.getSortedFragrances()) {
+                        IO.println(fragrance);
+                    }
                 }
             } else if (choice.equals("6")) {
                 running = false;
