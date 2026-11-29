@@ -1,3 +1,4 @@
+import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -49,11 +50,25 @@ public class Main {
 
                 for (int i = 0; i < shelf.size(); i++) {
                     if (shelf.get(i).getName().equalsIgnoreCase(name)) {
+                        int removedRank = shelf.get(i).getRank();
                         shelf.remove(i);
+
+                        if (removedRank > 0) {
+                            for (Fragrance fragrance : shelf) {
+                                if(fragrance.getRank() > removedRank) {
+                                    fragrance.setRank(fragrance.getRank() - 1);
+                                }
+                            }
+                        }
+
+
+
+
                         found = true;
                         break;
                     }
                 }
+
 
                 if (found) {
                     IO.println("Removed the fragrance " + name);
@@ -127,7 +142,22 @@ public class Main {
                 }
 
             } else if (choice.equals("5")) {
+                if (shelf.isEmpty()) {
+                    IO.println("Your shelf is empty. Add some fragrances!");
+                    continue;
+                }
 
+                ArrayList<Fragrance> sortedShelf = new ArrayList<>(shelf);
+                sortedShelf.sort(Comparator.comparingInt(fragrance -> {
+                    if (fragrance.getRank() == 0) {
+                        return Integer.MAX_VALUE;
+                    }
+                    return fragrance.getRank();
+                }));
+
+                for (int i = 0; i < sortedShelf.size(); i++) {
+                    IO.println(sortedShelf.get(i));
+                }
             } else if (choice.equals("6")) {
                 running = false;
             } else {
