@@ -1,21 +1,39 @@
 import java.io.*;
 import java.util.ArrayList;
 
+/**
+ * Handles saving and loading the fragrance collection using a CSV file.
+ * Allows fragrances and their rankings to persist between sessions.
+ */
 public class CSVHandler {
     private String fileName;
 
+    /**
+     * Initializes the CSV handler with the specified file name.
+     *
+     * @param fileName the name of the CSV file used for storage
+     */
     public CSVHandler(String fileName) {
         this.fileName = fileName;
     }
 
+    /**
+     * Saves the entire fragrance collection to the CSV file,
+     * replacing any previously saved data.
+     *
+     * @param fragrances the list of fragrances to save
+     */
     public void saveFragrances(ArrayList<Fragrance> fragrances) {
         try (PrintWriter pw = new PrintWriter(fileName)) {
             pw.println("name,price,rank,seasons");
 
+            /* Convert each fragrance into a row of CSV data. */
             for (Fragrance fragrance : fragrances) {
                 String name = fragrance.getName();
                 double price = fragrance.getPrice();
                 int rank = fragrance.getRank();
+
+                /* Separate seasons with semicolons to avoid interfering with the commas used to separate CSV columns. */
                 String seasons = String.join(";", fragrance.getSeasons());
                 pw.println(name+","+price+","+rank+","+seasons);
             }
@@ -25,6 +43,12 @@ public class CSVHandler {
         }
     }
 
+    /**
+     * Loads previously saved fragrances from the CSV file
+     * and reconstructs their objects with their original attributes.
+     *
+     * @return a list of fragrances retrieved from the CSV file
+     */
     public ArrayList<Fragrance> loadFragrances() {
         ArrayList<Fragrance> fragrances = new ArrayList<>();
 
@@ -33,6 +57,7 @@ public class CSVHandler {
 
             String line;
 
+            /* Convert each value back into its appropriate data type till the file ends. */
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split(",");
                 String name = parts[0];
