@@ -123,7 +123,6 @@ The program then searches through the fragrance collection in ranked order and r
 - [x] Weather-based recommendations
 - [x] Occasion tags
 - [x] Weather and occasion-based recommendations
-- [ ] Fragrance scheduling
 - [ ] Custom location selection
 - [ ] Wear history
 - [ ] Search by fragrance notes
