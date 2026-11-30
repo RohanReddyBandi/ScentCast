@@ -60,7 +60,7 @@ public class FragranceRecommender {
         for (Fragrance fragrance : shelf.getSortedFragrances()) {
 
             /* Skip fragrances that do not match the desired occasion. */
-            if (!fragrance.getOccasions().contains(occasion.toLowerCase().trim())) {
+            if (!occasion.isBlank() && !fragrance.getOccasions().contains(occasion.toLowerCase().trim())) {
                 continue;
             }
 
