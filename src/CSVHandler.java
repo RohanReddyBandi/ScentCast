@@ -25,17 +25,18 @@ public class CSVHandler {
      */
     public void saveFragrances(ArrayList<Fragrance> fragrances) {
         try (PrintWriter pw = new PrintWriter(fileName)) {
-            pw.println("name,price,rank,seasons");
+            pw.println("name,price,rank,seasons,occasions");
 
             /* Convert each fragrance into a row of CSV data. */
             for (Fragrance fragrance : fragrances) {
                 String name = fragrance.getName();
                 double price = fragrance.getPrice();
                 int rank = fragrance.getRank();
+                String occasions = String.join(";", fragrance.getOccasions());
 
                 /* Separate seasons with semicolons to avoid interfering with the commas used to separate CSV columns. */
                 String seasons = String.join(";", fragrance.getSeasons());
-                pw.println(name+","+price+","+rank+","+seasons);
+                pw.println(name+","+price+","+rank+","+seasons+","+occasions);
             }
 
         } catch (IOException e) {
@@ -59,7 +60,7 @@ public class CSVHandler {
 
             /* Convert each value back into its appropriate data type till the file ends. */
             while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",");
+                String[] parts = line.split(",", -1);
                 String name = parts[0];
                 double price = Double.parseDouble(parts[1]);
                 int rank = Integer.parseInt(parts[2]);
@@ -70,6 +71,15 @@ public class CSVHandler {
                     fragrance.addSeason(seasons[i]);
                 }
                 fragrance.setRank(rank);
+
+                /* Load occasions if the CSV row contains an occasion column. */
+                if (parts.length > 4 && !parts[4].isBlank()) {
+                    String[] occasions = parts[4].split(";");
+
+                    for (String occasion : occasions) {
+                        fragrance.addOccasion(occasion.trim());
+                    }
+                }
                 fragrances.add(fragrance);
             }
 

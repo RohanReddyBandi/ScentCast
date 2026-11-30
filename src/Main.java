@@ -13,6 +13,7 @@ public class Main {
     void main() {
         Scanner scanner = new Scanner(System.in);
         FragranceManager shelf = new FragranceManager();
+
         /* Initialize weather and fragrance reccomndation engine */
         WeatherService weather = new WeatherService();
         FragranceRecommender recommender = new FragranceRecommender();
@@ -25,6 +26,7 @@ public class Main {
 
         boolean running = true;
         IO.println("Welcome to ScentCast!");
+
         /* Display the main menu until the user chooses to quit. */
         while (running) {
             IO.println("______________________________");
@@ -38,6 +40,7 @@ public class Main {
             IO.println("______________________________");
             IO.println("Enter your choice: ");
             String choice = scanner.nextLine();
+
             /* Option 1: Add a new fragrance to the collection. */
             if (choice.equals("1")) {
                 try {
@@ -50,14 +53,17 @@ public class Main {
                             throw new IllegalArgumentException();
                         }
                     }
+
                     IO.println("Please enter the price of the fragrance you want to add: ");
                     double price = Double.parseDouble(scanner.nextLine());
+
                     /* Make sure the price is greater than zero. */
                     if(price <= 0) {
                         throw new NumberFormatException("");
                     }
 
                     IO.println("Please enter the season(s) this fragrance works best in(\"Summer, Spring, Fall, Winter\"): ");
+
                     /* Separate the user's season input into individual seasons. */
                     String[] seasons = scanner.nextLine().split("\\s*,\\s*");
 
@@ -65,6 +71,17 @@ public class Main {
                     Fragrance fragrance = new Fragrance(name, price, seasons[0]);
                     for (int i = 1; i < seasons.length; i++) {
                         fragrance.addSeason(seasons[i]);
+                    }
+
+                    /* Ask the user which occasions the fragrance works best for. */
+                    IO.println("Enter suitable occasions (Casual, Formal, Date Night, Office, Party, Gym): ");
+                    String[] occasions = scanner.nextLine().split("\\s*,\\s*");
+
+                    /* Add each occasion to the fragrance. */
+                    for (String occasion : occasions) {
+                        if (!occasion.isBlank()) {
+                            fragrance.addOccasion(occasion.trim());
+                        }
                     }
 
                     shelf.addFragrance(fragrance);
@@ -97,6 +114,7 @@ public class Main {
                 } else {
                     IO.println("Fragrance not found.");
                 }
+
                 // Option 4: Assign or change a fragrance's ranking.
             } else if (choice.equals("4")) {
                 IO.println("Please enter the name of the fragrance you want to rank: ");
@@ -135,7 +153,7 @@ public class Main {
                     }
                 }
 
-                /* Option 6: Recommend a fragrance based on the current temperature. */
+                /* Option 6: Recommend a fragrance based on the current temperature and occasion. */
             } else if (choice.equals("6")) {
 
                 /* Get the current temperature in West Lafayette, Indiana. */
@@ -148,8 +166,18 @@ public class Main {
 
                 IO.println("Current temperature: " + temperature + "°F");
 
-                /* Find the highest-ranked suitable fragrance for the temperature. */
-                Fragrance recommended = recommender.recommendFragrance(shelf, temperature);
+                /* Ask the user for an optional occasion. */
+                IO.println("Enter your occasion (or press Enter to skip): ");
+                String occasion = scanner.nextLine().trim();
+
+                Fragrance recommended;
+
+                /* Find the highest-ranked suitable fragrance based on the user's input. */
+                if (occasion.isEmpty()) {
+                    recommended = recommender.recommendFragrance(shelf, temperature);
+                } else {
+                    recommended = recommender.recommendFragrance(shelf, temperature, occasion);
+                }
 
                 if (recommended == null) {
                     IO.println("No recommended fragrance!");

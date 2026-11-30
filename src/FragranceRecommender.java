@@ -31,32 +31,47 @@ public class FragranceRecommender {
     }
 
     /**
-     * Finds the highest-ranked fragrance that matches the
-     * suitable seasons for the current temperature.
+     * Recommends a fragrance based on temperature without
+     * filtering by occasion.
      *
-     * @param shelf the user's fragrance collection manager
+     * @param shelf the user's fragrance collection
      * @param temperature the current temperature in Fahrenheit
-     * @return the recommended fragrance, or null if no suitable
-     *         fragrance exists or the temperature is unavailable
+     * @return the recommended fragrance, or null if no match exists
      */
     public Fragrance recommendFragrance(FragranceManager shelf, double temperature) {
-        // Prevents recommendations when weather data is unavailable.
+        return recommendFragrance(shelf, temperature, "");
+    }
+
+    /**
+     * Recommends a fragrance based on temperature, occasion, and rank.
+     *
+     * @param shelf the user's fragrance collection
+     * @param temperature the current temperature in Fahrenheit
+     * @param occasion the desired occasion
+     * @return the recommended fragrance, or null if no match exists
+     */
+    public Fragrance recommendFragrance(FragranceManager shelf, double temperature, String occasion) {
         if (Double.isNaN(temperature)) {
             return null;
         }
 
-        // Search fragrances in ranking order to prioritize the user's favorites.
         ArrayList<String> suitableSeasons = getSuitableSeasons(temperature);
-        for (Fragrance fragrance : shelf.getSortedFragrances()) {
-            ArrayList<String> fragranceSeasons = fragrance.getSeasons();
 
-            // Return the first matching fragrance because the list is sorted by rank.
-            for(int i = 0; i < suitableSeasons.size(); i++) {
-                if(fragranceSeasons.contains(suitableSeasons.get(i))) {
+        for (Fragrance fragrance : shelf.getSortedFragrances()) {
+
+            /* Skip fragrances that do not match the desired occasion. */
+            if (!fragrance.getOccasions().contains(occasion.toLowerCase().trim())) {
+                continue;
+            }
+
+            /* Check if the fragrance also matches the weather. */
+            for (String season : suitableSeasons) {
+                if (fragrance.getSeasons().contains(season)) {
                     return fragrance;
                 }
             }
         }
+
         return null;
     }
 }

@@ -5,6 +5,7 @@ import java.util.ArrayList;
  * Stores its name, price, rank, and suitable seasons.
  */
 public class Fragrance {
+    private ArrayList<String> occasions;
     private String name;
     private double price;
     private int rank;
@@ -25,6 +26,7 @@ public class Fragrance {
         /* store seasons in lowercase for consistency. */
         this.seasons.add(season.toLowerCase());
         this.rank = 0;
+        this.occasions = new ArrayList<>();
     }
 
     /**
@@ -115,6 +117,35 @@ public class Fragrance {
     }
 
     /**
+     * Returns a copy of the fragrance's suitable occasions.
+     *
+     * @return a list of occasions
+     */
+    public ArrayList<String> getOccasions() {
+        return new ArrayList<>(occasions);
+    }
+
+    /**
+     * Adds an occasion if it is not already present.
+     *
+     * @param occasion the occasion to add
+     */
+    public void addOccasion(String occasion) {
+        if (!occasions.contains(occasion.toLowerCase())) {
+            occasions.add(occasion.toLowerCase());
+        }
+    }
+
+    /**
+     * Removes an occasion from the fragrance.
+     *
+     * @param occasion the occasion to remove
+     */
+    public void removeOccasion(String occasion) {
+        occasions.remove(occasion.toLowerCase());
+    }
+
+    /**
      * Creates a readable representation of the fragrance,
      * including its name, price, rank, and suitable seasons.
      *
@@ -130,8 +161,9 @@ public class Fragrance {
         }
 
         /* Format the price to two decimal places and separate seasons with commas. */
-        return String.format("Name: %s | Price: $%.2f | Rank: %s | Seasons: %s",
-                name, price, rankText, String.join(", ", seasons));
+        return String.format("Name: %s | Price: $%.2f | Rank: %s | Seasons: %s | Occasions: %s",
+                name, price, rankText, String.join(", ", seasons),
+                String.join(", ", occasions));
     }
 
 }
